@@ -1,0 +1,10 @@
+.bin/
+tmp/
+*.exe
+*.db
+*.db-shm
+*.db-wal
+.env
+.idea/
+.vscode/
+thumbs.db

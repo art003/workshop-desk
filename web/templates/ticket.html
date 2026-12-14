@@ -1,0 +1,55 @@
+{{define "ticket.html"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Ticket.Number}} · стол заявок</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="brand"><a href="/">← к списку</a></div>
+      <h1>{{.Ticket.Number}}</h1>
+    </div>
+    <span class="{{statusClass .Ticket.Status}}">{{statusLabel .Ticket.Status}}</span>
+  </header>
+
+  {{if .Error}}<p class="banner err">Статус не меняется: заявка уже закрыта или отменена.</p>{{end}}
+
+  <div class="layout">
+    <main class="card">
+      <h2>{{.Ticket.Title}}</h2>
+      <dl class="meta">
+        <div><dt>цех</dt><dd>{{.Ticket.Shop}}</dd></div>
+        <div><dt>объект</dt><dd>{{.Ticket.Asset}}</dd></div>
+        <div><dt>приоритет</dt><dd><span class="{{priorityClass .Ticket.Priority}}">{{.Ticket.Priority}}</span></dd></div>
+        <div><dt>исполнитель</dt><dd>{{.Ticket.Assignee}}</dd></div>
+        <div><dt>создана</dt><dd>{{fmtTime .Ticket.CreatedAt}}</dd></div>
+        <div><dt>обновлена</dt><dd>{{fmtTime .Ticket.UpdatedAt}}</dd></div>
+      </dl>
+      <p class="body">{{.Ticket.Body}}</p>
+
+      <form method="post" action="/tickets/{{.Ticket.ID}}/status" class="status-row">
+        <button name="status" value="in_progress">в работу</button>
+        <button name="status" value="done" class="ok">закрыть</button>
+        <button name="status" value="cancelled" class="danger">отменить</button>
+      </form>
+    </main>
+    <aside>
+      <h2>журнал</h2>
+      <ol class="log">
+        {{range .Events}}
+        <li>
+          <b>{{.Kind}}</b>
+          <span>{{.Detail}}</span>
+          <time>{{fmtTime .CreatedAt}}</time>
+        </li>
+        {{end}}
+      </ol>
+    </aside>
+  </div>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ADDR: ":8080"
+      DATABASE_URL: "file:/data/workshop.db?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)"
+      WEBHOOK_URL: ""
+    volumes:
+      - deskdata:/data
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: desk
+      POSTGRES_DB: workshop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.postgres.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desk -d workshop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  deskdata:
+  pgdata:

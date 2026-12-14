@@ -1,0 +1,106 @@
+{{define "index.html"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · workshop-desk</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="brand">Цех №4</div>
+      <h1>Стол заявок</h1>
+    </div>
+    <div class="top-meta">смена 2</div>
+  </header>
+
+  <section class="kpis">
+    <article><b>{{.Stats.Open}}</b><span>открыто</span></article>
+    <article><b>{{.Stats.InProgress}}</b><span>в работе</span></article>
+    <article><b>{{.Stats.DoneToday}}</b><span>закрыто сегодня</span></article>
+    <article><b>{{.Stats.Cancelled}}</b><span>отмены</span></article>
+  </section>
+
+  {{if .Error}}<p class="banner err">Не хватает названия, цеха или объекта.</p>{{end}}
+
+  <div class="layout">
+    <main>
+      <form class="filters" method="get" action="/">
+        <input name="q" value="{{.Filter.Query}}" placeholder="номер, объект, текст">
+        <select name="status">
+          <option value="">все статусы</option>
+          <option value="new" {{if eq .Filter.Status "new"}}selected{{end}}>новые</option>
+          <option value="in_progress" {{if eq .Filter.Status "in_progress"}}selected{{end}}>в работе</option>
+          <option value="done" {{if eq .Filter.Status "done"}}selected{{end}}>закрытые</option>
+          <option value="cancelled" {{if eq .Filter.Status "cancelled"}}selected{{end}}>отмена</option>
+        </select>
+        <select name="shop">
+          <option value="">все цеха</option>
+          <option value="Цех 4" {{if eq .Filter.Shop "Цех 4"}}selected{{end}}>Цех 4</option>
+          <option value="Цех 2" {{if eq .Filter.Shop "Цех 2"}}selected{{end}}>Цех 2</option>
+          <option value="КИПиА" {{if eq .Filter.Shop "КИПиА"}}selected{{end}}>КИПиА</option>
+        </select>
+        <button type="submit">фильтр</button>
+      </form>
+
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>номер</th>
+            <th>заявка</th>
+            <th>цех / объект</th>
+            <th>приоритет</th>
+            <th>статус</th>
+            <th>исполнитель</th>
+            <th>создана</th>
+          </tr>
+        </thead>
+        <tbody>
+        {{range .Tickets}}
+          <tr>
+            <td><a href="/tickets/{{.ID}}">{{.Number}}</a></td>
+            <td>{{.Title}}</td>
+            <td>{{.Shop}}<div class="muted">{{.Asset}}</div></td>
+            <td><span class="{{priorityClass .Priority}}">{{.Priority}}</span></td>
+            <td><span class="{{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+            <td>{{.Assignee}}</td>
+            <td class="num">{{fmtTime .CreatedAt}}</td>
+          </tr>
+        {{else}}
+          <tr><td colspan="7" class="muted">пусто по фильтру</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </main>
+
+    <aside>
+      <h2>Новая заявка</h2>
+      <form method="post" action="/tickets" class="create">
+        <label>название<input name="title" required></label>
+        <label>цех
+          <select name="shop">
+            <option>Цех 4</option>
+            <option>Цех 2</option>
+            <option>КИПиА</option>
+          </select>
+        </label>
+        <label>объект<input name="asset" required></label>
+        <label>приоритет
+          <select name="priority">
+            <option value="normal">normal</option>
+            <option value="high">high</option>
+            <option value="low">low</option>
+          </select>
+        </label>
+        <label>исполнитель<input name="assignee"></label>
+        <label>описание<textarea name="body" rows="4"></textarea></label>
+        <button type="submit">создать</button>
+      </form>
+      <p class="muted">by art003</p>
+    </aside>
+  </div>
+</body>
+</html>
+{{end}}
